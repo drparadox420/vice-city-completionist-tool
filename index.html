@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vice City Completionist Tool — v0.1-alpha</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="edition-ultimate">
+  <header class="app-header">
+    <div class="header-top">
+      <div class="title-group">
+        <h1>Vice City Completionist</h1>
+        <span class="version-badge" id="version-badge">v0.1-alpha</span>
+      </div>
+      <div class="header-actions">
+        <div class="seg-group" id="edition-toggle" role="group" aria-label="Game Edition">
+          <button type="button" data-ed="standard">Std</button>
+          <button type="button" data-ed="ultimate" class="active">Ult</button>
+        </div>
+        <span class="progress-pill" id="progress-pill">0 / 0 Done</span>
+        <button type="button" class="btn-icon" id="legend-toggle" aria-expanded="false" aria-controls="legend-panel">
+          ? Legend &amp; Note
+        </button>
+      </div>
+    </div>
+
+    <section id="legend-panel" class="legend-panel hidden" aria-label="Author's Note and Tag Legend">
+      <div class="author-note-box">
+        <strong>Author&rsquo;s Note:</strong>
+        <span id="author-note-text"></span>
+      </div>
+      <div class="how-to-read">
+        <strong>How to Read Cards:</strong>
+        <span><b>Park:</b> Away from inbound cops/reinforcements (clean exit + outfit swap buffer).</span> &bull;
+        <span><b>Entry:</b> Cleanest stealth approach.</span> &bull;
+        <span><b>Bodies:</b> Safest whistle-lure &amp; stack cover.</span> &bull;
+        <span><b>Completion:</b> Drive hideout vehicles away until completion pops (no fixed distance).</span>
+      </div>
+      <div class="tag-legend-grid" id="tag-legend-grid"></div>
+    </section>
+
+    <nav class="tab-bar" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="hideouts" role="tab" aria-selected="true">Hideouts (9)</button>
+      <button type="button" class="tab-btn" data-tab="tips" role="tab" aria-selected="false">Tips &amp; Tricks</button>
+      <button type="button" class="tab-btn" data-tab="glitches" role="tab" aria-selected="false">Glitch Tracker</button>
+      <button type="button" class="tab-btn" data-tab="backup" role="tab" aria-selected="false">Backup &amp; Reset</button>
+    </nav>
+  </header>
+
+  <main class="app-main">
+    <!-- HIDEOUTS TAB -->
+    <section id="tab-hideouts" class="tab-panel active" role="tabpanel">
+      <div class="filter-bar">
+        <div class="filter-group" role="group" aria-label="Filter hideouts">
+          <button type="button" class="filter-btn active" data-filter="all">All</button>
+          <button type="button" class="filter-btn" data-filter="todo">Remaining</button>
+          <button type="button" class="filter-btn" data-filter="done">Done</button>
+        </div>
+        <select id="gang-filter" class="select-input" aria-label="Filter by gang"></select>
+        <input type="search" id="search-input" class="search-input" placeholder="Search hideouts, codes, notes..." />
+      </div>
+      <div id="hideout-list" class="card-list"></div>
+    </section>
+
+    <!-- TIPS & TRICKS TAB -->
+    <section id="tab-tips" class="tab-panel hidden" role="tabpanel">
+      <div id="tips-list" class="tips-list"></div>
+    </section>
+
+    <!-- GLITCH TRACKER TAB -->
+    <section id="tab-glitches" class="tab-panel hidden" role="tabpanel">
+      <div class="filter-bar">
+        <div class="filter-group" id="glitch-filters">
+          <button type="button" class="filter-btn active" data-gfilter="all">All</button>
+          <button type="button" class="filter-btn" data-gfilter="WORKING">Working</button>
+          <button type="button" class="filter-btn" data-gfilter="NEEDS TESTING">Needs Testing</button>
+          <button type="button" class="filter-btn" data-gfilter="PATCHED">Patched Archive</button>
+        </div>
+        <button type="button" class="btn-secondary btn-sm" id="btn-copy-patch-prompt">Copy Patch-Check Prompt</button>
+      </div>
+      <p id="glitch-status-msg" class="status-msg" aria-live="polite"></p>
+      <div id="glitch-list" class="card-list"></div>
+    </section>
+
+    <!-- BACKUP & RESET TAB -->
+    <section id="tab-backup" class="tab-panel hidden" role="tabpanel">
+      <div class="panel-card">
+        <h2>Export Progress (JSON Backup)</h2>
+        <p class="muted">Move your checkmarks and field notes between your tablet, phone, and laptop, or save a snapshot before updating builds.</p>
+        <div class="btn-row">
+          <button type="button" class="btn-primary" id="btn-export-file">Download Backup (.json)</button>
+          <button type="button" class="btn-secondary" id="btn-copy-json">Copy JSON Text</button>
+        </div>
+        <p id="export-status" class="status-msg" aria-live="polite"></p>
+      </div>
+
+      <div class="panel-card">
+        <h2>Import Progress</h2>
+        <p class="muted">Load a previously exported <code>.json</code> file or paste backup text below.</p>
+        <div class="btn-row">
+          <label class="btn-secondary file-label">
+            Choose .json File
+            <input type="file" id="input-import-file" accept=".json,application/json" hidden />
+          </label>
+        </div>
+        <textarea id="import-textarea" class="json-textarea" rows="4" placeholder="Or paste exported JSON here..."></textarea>
+        <div class="btn-row">
+          <button type="button" class="btn-primary" id="btn-import-text">Import Pasted JSON</button>
+        </div>
+        <p id="import-status" class="status-msg" aria-live="polite"></p>
+      </div>
+
+      <div class="panel-card danger-zone">
+        <h2>Split Reset</h2>
+        <p class="muted"><strong>Reset Run Checklists</strong> clears all hideout &amp; event checkmarks for a fresh playthrough while keeping your custom field notes and Personal Favorites intact.</p>
+        <div class="btn-row">
+          <button type="button" class="btn-warn" id="btn-reset-run">Reset Run Checklists</button>
+          <button type="button" class="btn-danger" id="btn-reset-all">Factory Reset All</button>
+        </div>
+        <p id="reset-status" class="status-msg" aria-live="polite"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>Vice City Completionist Tool &bull; <span id="footer-version">v0.1-alpha</span> &bull; Offline-First &bull; Patch Baseline 1.003.001</span>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
