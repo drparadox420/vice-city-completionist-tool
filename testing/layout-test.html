@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VCCT — Layout Sandbox (Option 3 Dossier)</title>
+  <style>
+    :root {
+      --bg-deep: #0b0d14;
+      --bg-surface: #131722;
+      --bg-card: #181d2b;
+      --bg-card-elevated: #1f2638;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-cyan: rgba(0, 229, 255, 0.35);
+      --border-gold: rgba(255, 196, 61, 0.35);
+      --vc-cyan: #00e5ff;
+      --vc-pink: #ff2e88;
+      --vc-gold: #ffc43d;
+      --vc-green: #2ee59d;
+      --vc-red: #ff5566;
+      --text-main: #f3f6fc;
+      --text-muted: #98a2b8;
+      --text-dim: #68738a;
+      --drawer-width: 290px;
+      --topbar-height: 58px;
+      --radius: 12px;
+      --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(255, 46, 136, 0.14), transparent 38%),
+        radial-gradient(circle at 88% 8%, rgba(0, 229, 255, 0.12), transparent 40%),
+        var(--bg-deep);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.45;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Sticky Compact Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: var(--topbar-height);
+      background: rgba(11, 13, 20, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      gap: 10px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .menu-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border-cyan);
+      background: rgba(0, 229, 255, 0.08);
+      color: var(--vc-cyan);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.18s ease, transform 0.12s ease;
+    }
+
+    .menu-btn:hover {
+      background: rgba(0, 229, 255, 0.18);
+    }
+
+    .menu-btn:active {
+      transform: scale(0.95);
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      background: linear-gradient(90deg, var(--vc-cyan), #fff 55%, var(--vc-pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-sub {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .progress-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(255, 196, 61, 0.1);
+      border: 1px solid var(--border-gold);
+      color: var(--vc-gold);
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Collapsible Slide-Out Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 6, 10, 0.72);
+      z-index: 49;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: var(--drawer-width);
+      max-width: 84vw;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-subtle);
+      z-index: 50;
+      transform: translateX(-100%);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 12px 0 40px rgba(0, 0, 0, 0.6);
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      height: var(--topbar-height);
+      padding: 0 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-title {
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--vc-pink);
+    }
+
+    .close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    .close-btn:hover {
+      color: #fff;
+      border-color: var(--vc-pink);
+    }
+
+    .drawer-body {
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      flex: 1;
+    }
+
+    .drawer-section-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 8px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-deep);
+      color: var(--text-main);
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--vc-cyan);
+    }
+
+    .filter-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .filter-btn {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.15s ease;
+    }
+
+    .filter-btn:hover {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-main);
+    }
+
+    .filter-btn.active {
+      background: rgba(0, 229, 255, 0.12);
+      border-color: var(--border-cyan);
+      color: var(--vc-cyan);
+    }
+
+    .filter-count {
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg-deep);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .seg-btn {
+      padding: 8px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: linear-gradient(135deg, var(--vc-pink), #c91865);
+      color: #fff;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: var(--bg-deep);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .toggle-row input {
+      accent-color: var(--vc-cyan);
+      width: 18px;
+      height: 18px;
+    }
+
+    .drawer-footer {
+      padding: 14px 16px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      gap: 8px;
+    }
+
+    .util-btn {
+      flex: 1;
+      padding: 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .util-btn:hover {
+      border-color: var(--vc-gold);
+      color: var(--vc-gold);
+    }
+
+    /* Main Content Container */
+    .main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 18px 14px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .sandbox-banner {
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(255, 46, 136, 0.09);
+      border: 1px dashed rgba(255, 46, 136, 0.45);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: #ffd3e6;
+    }
+
+    .viewport-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.4);
+      color: var(--vc-cyan);
+      border: 1px solid var(--border-cyan);
+    }
+
+    /* Dossier Card (Option 3) */
+    .dossier {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .dossier.completed {
+      border-color: rgba(46, 229, 157, 0.35);
+    }
+
+    .dossier.completed .dossier-header {
+      background: linear-gradient(90deg, rgba(46, 229, 157, 0.14), rgba(24, 29, 43, 0.95));
+    }
+
+    .dossier-header {
+      padding: 16px;
+      background: linear-gradient(90deg, rgba(255, 196, 61, 0.14), rgba(255, 46, 136, 0.06) 65%, var(--bg-card));
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .dossier-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-width: 0;
+      flex: 1 1 240px;
+    }
+
+    .dossier-id {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--vc-gold);
+    }
+
+    .dossier-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      color: #fff;
+      line-height: 1.25;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(0, 0, 0, 0.3);
+      color: var(--text-muted);
+    }
+
+    .badge.cyan { color: var(--vc-cyan); border-color: var(--border-cyan); background: rgba(0, 229, 255, 0.08); }
+    .badge.pink { color: #ff77b4; border-color: rgba(255, 46, 136, 0.45); background: rgba(255, 46, 136, 0.1); }
+    .badge.gold { color: var(--vc-gold); border-color: var(--border-gold); background: rgba(255, 196, 61, 0.08); }
+    .badge.green { color: var(--vc-green); border-color: rgba(46, 229, 157, 0.45); background: rgba(46, 229, 157, 0.1); }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .check-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-deep);
+      color: var(--text-main);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .check-btn:hover {
+      border-color: var(--vc-green);
+    }
+
+    .dossier.completed .check-btn {
+      background: rgba(46, 229, 157, 0.16);
+      border-color: var(--vc-green);
+      color: var(--vc-green);
+    }
+
+    .chevron {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      transition: transform 0.2s ease;
+      width: 24px;
+      text-align: center;
+    }
+
+    .dossier.collapsed .chevron {
+      transform: rotate(-90deg);
+    }
+
+    .dossier.collapsed .dossier-body,
+    .dossier.collapsed .dossier-footer {
+      display: none;
+    }
+
+    /* Responsive Two-Column Dossier Grid */
+    .dossier-body {
+      padding: 16px;
+    }
+
+    .dossier-grid {
+      display: grid;
+      grid-template-columns: 1fr; /* Stacked on phones / closed Fold / portrait tablet */
+      gap: 14px;
+    }
+
+    @media (min-width: 768px) {
+      .dossier-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)); /* Side-by-side on wide Fold / landscape tablet / laptop */
+      }
+    }
+
+    .panel {
+      background: var(--bg-deep);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .panel-title {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--vc-gold);
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .panel-title.cyan {
+      color: var(--vc-cyan);
+    }
+
+    .spec-block {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .spec-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    .spec-value {
+      font-size: 0.86rem;
+      color: var(--text-main);
+    }
+
+    .spec-value strong {
+      color: #fff;
+    }
+
+    /* Embedded Visual Previews (Map + Loot Cards) */
+    .preview-box {
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: #0e121c;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .preview-caption {
+      padding: 6px 10px;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .loot-visual-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 460px) {
+      .loot-visual-row {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    /* Spoiler Safe Code */
+    .spoiler-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      padding: 6px 10px;
+      border-radius: 7px;
+      border: 1px dashed var(--border-gold);
+      background: rgba(255, 196, 61, 0.08);
+      color: var(--vc-gold);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      width: fit-content;
+    }
+
+    .spoiler-btn.revealed {
+      border-style: solid;
+      background: rgba(46, 229, 157, 0.12);
+      border-color: var(--vc-green);
+      color: var(--vc-green);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: 0.08em;
+    }
+
+    .dossier-footer {
+      padding: 11px 16px;
+      background: rgba(0, 0, 0, 0.25);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      border: 1px dashed var(--border-subtle);
+    }
+
+    /* Desktop wide hint: slightly roomier padding */
+    @media (min-width: 1024px) {
+      .main {
+        padding: 24px 24px 60px;
+      }
+      .dossier-header {
+        padding: 18px 22px;
+      }
+      .dossier-body {
+        padding: 20px 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-btn" id="openDrawerBtn" aria-label="Open menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="4" y1="6" x2="20" y2="6"></line>
+          <line x1="4" y1="12" x2="20" y2="12"></line>
+          <line x1="4" y1="18" x2="14" y2="18"></line>
+        </svg>
+      </button>
+      <div class="brand">
+        <span class="brand-title">VCCT // Layout Sandbox</span>
+        <span class="brand-sub">Option 3 Dossier + Collapsible Drawer</span>
+      </div>
+    </div>
+    <div class="progress-pill" id="progressPill">0 / 3 Done</div>
+  </header>
+
+  <!-- Slide-Out Menu Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="drawer" aria-label="Filters and Navigation">
+    <div class="drawer-header">
+      <span class="drawer-title">Menu &amp; Filters</span>
+      <button class="close-btn" id="closeDrawerBtn" aria-label="Close menu">&times;</button>
+    </div>
+    <div class="drawer-body">
+      <div>
+        <div class="drawer-section-label">Search</div>
+        <input type="search" id="searchInput" class="search-input" placeholder="Search title, loot, district..." />
+      </div>
+
+      <div>
+        <div class="drawer-section-label">Categories</div>
+        <div class="filter-list" id="categoryFilters">
+          <button class="filter-btn active" data-cat="all">All Encounters <span class="filter-count" id="cnt-all">3</span></button>
+          <button class="filter-btn" data-cat="bonus">Bonus Encounters <span class="filter-count" id="cnt-bonus">1</span></button>
+          <button class="filter-btn" data-cat="hideout">Hideouts <span class="filter-count" id="cnt-hideout">1</span></button>
+          <button class="filter-btn" data-cat="robbery">Stores &amp; Vaults <span class="filter-count" id="cnt-robbery">1</span></button>
+        </div>
+      </div>
+
+      <div>
+        <div class="drawer-section-label">Game Edition</div>
+        <div class="segmented" id="editionToggle">
+          <button class="seg-btn active" data-edition="standard">Standard</button>
+          <button class="seg-btn" data-edition="ultimate">Ultimate</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="drawer-section-label">Display</div>
+        <label class="toggle-row">
+          <span>Hide Completed</span>
+          <input type="checkbox" id="hideCompletedToggle" />
+        </label>
+      </div>
+    </div>
+    <div class="drawer-footer">
+      <button class="util-btn" id="expandAllBtn">Expand All</button>
+      <button class="util-btn" id="collapseAllBtn">Collapse All</button>
+      <button class="util-btn" id="resetBtn">Reset</button>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="main">
+    <div class="sandbox-banner">
+      <span><strong>UI TEST BUILD:</strong> Sample placeholder encounters only — does not touch <code>Current Build</code> or <code>Working</code>.</span>
+      <span class="viewport-badge" id="viewportBadge">Checking viewport...</span>
+    </div>
+
+    <div id="dossierList" style="display:flex; flex-direction:column; gap:18px;"></div>
+  </main>
+
+  <script>
+    const SAMPLE_DATA = [
+      {
+        id: "enc-011",
+        code: "#011 // BONUS ENCOUNTER (SAMPLE)",
+        category: "bonus",
+        title: "Party Girls & Kingpin Mansion Robbery",
+        difficulty: "Hard",
+        heat: "4-Star Heat",
+        tags: ["Nighttime", "Stealth / Loud", "Missable Loot"],
+        trigger: "10:00 PM – 4:00 AM along Ocean Drive southbound curb. Pick up the two stranded guests.",
+        location: "Rialto Island // Estate District — Side Dock & Upper Wing",
+        approach: "Use the front gate distraction to slip past the courtyard cameras, or breach through the side dock patio straight to the stairs.",
+        mapLabel: "Mini-Map Ping: Rialto Estate Dock",
+        mapAccent: "#00e5ff",
+        weapons: "Gold-Trimmed Assault Rifle (Sample — Upstairs Armory wall mount)",
+        vehicles: "Ruby Supercar (Sample — Driveway / Rear Garage)",
+        safes: [
+          { label: "Safe #1 (Master Bedroom)", hint: "Desk photo date clue", code: "42-18-91" },
+          { label: "Safe #2 (Private Armory)", hint: "Framed plaque behind bar", code: "19-86-04" }
+        ],
+        cash: "$85,000 Loose Cash + Contraband + Body Armor",
+        notes: "Placeholder sample card to test Option 3 spacing, embedded map + weapon/vehicle previews, and click-to-reveal safe codes.",
+        ultimateNote: "Ultimate Edition: extra driveway spawn option (placeholder)."
+      },
+      {
+        id: "hid-004",
+        code: "#004 // HIDEOUT (SAMPLE)",
+        category: "hideout",
+        title: "Vice Port Shipping Yard Depot",
+        difficulty: "Medium",
+        heat: "2-Star Heat",
+        tags: ["Day / Night", "Sniper Option", "Vehicle Drop"],
+        trigger: "Free-roam approach from the north container crane or pier road.",
+        location: "Vice Port // Pier 4 — Second-Floor Foreman Office",
+        approach: "Park behind the blue shipping container, clear the catwalk lookout silently, then push the foreman office from the exterior stairwell.",
+        mapLabel: "Mini-Map Ping: Pier 4 Crane",
+        mapAccent: "#ff2e88",
+        weapons: "Suppressed Marksman Rifle (Sample — Roof catwalk crate)",
+        vehicles: "Armored Utility Van (Sample — Bay #2 exit)",
+        safes: [
+          { label: "Foreman Safe", hint: "Shipping manifest clipboard", code: "07-33-15" }
+        ],
+        cash: "$22,000 Cash + 3 Contraband Crates + Armor Plate",
+        notes: "Sample hideout card for testing stacked vs. side-by-side grid behavior on Fold closed, Fold open, tablet, and laptop.",
+        ultimateNote: "Standard & Ultimate share identical crate layout (placeholder)."
+      },
+      {
+        id: "rob-002",
+        code: "#002 // STORE & VAULT (SAMPLE)",
+        category: "robbery",
+        title: "Ocean Beach Jewelry Vault",
+        difficulty: "Hard",
+        heat: "3-Star Heat",
+        tags: ["Stealth", "Keycard", "Escape Route"],
+        trigger: "Back alley service door unlocks after disabling the rooftop junction box.",
+        location: "Ocean Beach // Strip East — Rear Alley & Vault Room",
+        approach: "Drop down from the adjacent stairwell, cut power on the north roof, slip past the display floor counter, and exit through the alley sedan.",
+        mapLabel: "Mini-Map Ping: East Alley Power Box",
+        mapAccent: "#ffc43d",
+        weapons: "Compact SMG (Sample — Guard drop near vault door)",
+        vehicles: "Getaway Coupe (Sample — North alley stall)",
+        safes: [
+          { label: "Back Room Vault", hint: "Manager ledger sticky note", code: "88-20-41" }
+        ],
+        cash: "$46,500 Display Case + Vault Haul",
+        notes: "Sample store/vault card showing how shorter text balances next to a taller encounter card.",
+        ultimateNote: "Ultimate Edition: bonus street garage slot note (placeholder)."
+      }
+    ];
+
+    const STORAGE_KEY = "vcct_layout_test_state_v1";
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
+      completed: {},
+      collapsed: {},
+      category: "all",
+      edition: "standard",
+      hideCompleted: false,
+      search: ""
+    };
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function miniMapSVG(accent, label) {
+      return `
+        <svg viewBox="0 0 360 130" width="100%" height="120" xmlns="http://www.w3.org/2000/svg" style="display:block;background:#0a111f;">
+          <defs>
+            <pattern id="grid-${accent.replace('#','')}" width="24" height="24" patternUnits="userSpaceOnUse">
+              <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <rect width="360" height="130" fill="url(#grid-${accent.replace('#','')})"/>
+          <path d="M 0 95 Q 80 78, 155 88 T 360 65 L 360 130 L 0 130 Z" fill="rgba(0,115,170,0.28)"/>
+          <path d="M 45 0 L 125 130 M 195 0 L 235 130 M 0 42 L 360 28 M 0 74 L 360 58" stroke="rgba(255,255,255,0.16)" stroke-width="6"/>
+          <path d="M 65 110 C 110 85, 145 70, 210 52 S 275 44, 290 36" fill="none" stroke="${accent}" stroke-width="3" stroke-dasharray="6 4"/>
+          <circle cx="65" cy="110" r="6" fill="#ffc43d"/>
+          <circle cx="290" cy="36" r="14" fill="${accent}" opacity="0.22"/>
+          <circle cx="290" cy="36" r="6" fill="${accent}"/>
+          <text x="14" y="20" fill="#98a2b8" font-size="10" font-family="sans-serif" font-weight="700">VECTOR MAP PLACEHOLDER</text>
+          <text x="275" y="20" fill="${accent}" font-size="9" font-family="monospace" text-anchor="end">TARGET PING</text>
+        </svg>`;
+    }
+
+    function weaponPreviewSVG() {
+      return `
+        <svg viewBox="0 0 180 74" width="100%" height="68" xmlns="http://www.w3.org/2000/svg" style="display:block;background:#121622;">
+          <rect x="0" y="0" width="180" height="74" fill="#121622"/>
+          <rect x="30" y="31" width="90" height="10" rx="3" fill="#ffc43d"/>
+          <rect x="118" y="34" width="38" height="4" rx="2" fill="#d5dce8"/>
+          <rect x="14" y="33" width="22" height="14" rx="2" fill="#2c354c"/>
+          <rect x="66" y="40" width="11" height="20" rx="2" transform="rotate(14 66 40)" fill="#2c354c"/>
+          <rect x="86" y="25" width="22" height="6" rx="2" fill="#00e5ff"/>
+          <text x="10" y="15" fill="#98a2b8" font-size="8.5" font-family="sans-serif" font-weight="700">WEAPON PREVIEW</text>
+        </svg>`;
+    }
+
+    function vehiclePreviewSVG() {
+      return `
+        <svg viewBox="0 0 180 74" width="100%" height="68" xmlns="http://www.w3.org/2000/svg" style="display:block;background:#121622;">
+          <rect x="0" y="0" width="180" height="74" fill="#121622"/>
+          <path d="M 26 49 L 40 34 L 78 28 L 118 29 L 146 39 L 154 49 Z" fill="#ff2e88"/>
+          <path d="M 52 35 L 78 30 L 112 31 L 122 39 L 50 39 Z" fill="#0b0d14" opacity="0.8"/>
+          <circle cx="52" cy="50" r="9" fill="#0b0d14" stroke="#98a2b8" stroke-width="2.5"/>
+          <circle cx="128" cy="50" r="9" fill="#0b0d14" stroke="#98a2b8" stroke-width="2.5"/>
+          <text x="10" y="15" fill="#98a2b8" font-size="8.5" font-family="sans-serif" font-weight="700">VEHICLE PREVIEW</text>
+        </svg>`;
+    }
+
+    function updateViewportBadge() {
+      const w = window.innerWidth;
+      let mode = "Stacked (1-col)";
+      if (w >= 1024) mode = "Laptop 2-col";
+      else if (w >= 768) mode = "Wide Fold / Tablet 2-col";
+      document.getElementById("viewportBadge").textContent = `${w}px • ${mode}`;
+    }
+
+    function render() {
+      const list = document.getElementById("dossierList");
+      const q = state.search.trim().toLowerCase();
+
+      const filtered = SAMPLE_DATA.filter(item => {
+        if (state.category !== "all" && item.category !== state.category) return false;
+        if (state.hideCompleted && state.completed[item.id]) return false;
+        if (q) {
+          const hay = `${item.title} ${item.location} ${item.weapons} ${item.vehicles} ${item.notes}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const doneCount = SAMPLE_DATA.filter(i => state.completed[i.id]).length;
+      document.getElementById("progressPill").textContent = `${doneCount} / ${SAMPLE_DATA.length} Done`;
+
+      document.getElementById("cnt-all").textContent = SAMPLE_DATA.length;
+      document.getElementById("cnt-bonus").textContent = SAMPLE_DATA.filter(i => i.category === "bonus").length;
+      document.getElementById("cnt-hideout").textContent = SAMPLE_DATA.filter(i => i.category === "hideout").length;
+      document.getElementById("cnt-robbery").textContent = SAMPLE_DATA.filter(i => i.category === "robbery").length;
+
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.cat === state.category);
+      });
+      document.querySelectorAll(".seg-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.edition === state.edition);
+      });
+      document.getElementById("hideCompletedToggle").checked = state.hideCompleted;
+
+      if (!filtered.length) {
+        list.innerHTML = `<div class="empty-state">No encounters match the current filters. Open the top-left menu to adjust.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(item => {
+        const isDone = !!state.completed[item.id];
+        const isCollapsed = !!state.collapsed[item.id];
+        const diffClass = item.difficulty === "Hard" ? "pink" : "gold";
+        const safesHtml = item.safes.map((s, idx) => `
+          <div style="margin-top:4px;">
+            <div style="font-size:0.82rem;"><strong>${s.label}</strong> — <span style="color:var(--text-muted);">${s.hint}</span></div>
+            <button class="spoiler-btn" data-code="${s.code}" data-safe-key="${item.id}-${idx}" type="button">Reveal Code</button>
+          </div>
+        `).join("");
+
+        return `
+          <article class="dossier ${isDone ? 'completed' : ''} ${isCollapsed ? 'collapsed' : ''}" data-id="${item.id}">
+            <div class="dossier-header" data-toggle-card="${item.id}">
+              <div class="dossier-title-group">
+                <span class="dossier-id">${item.code}</span>
+                <h2 class="dossier-title">${item.title}</h2>
+                <div class="badge-row">
+                  <span class="badge ${diffClass}">${item.difficulty}</span>
+                  <span class="badge cyan">${item.heat}</span>
+                  ${item.tags.map(t => `<span class="badge">${t}</span>`).join("")}
+                </div>
+              </div>
+              <div class="header-actions">
+                <button class="check-btn" data-check="${item.id}" type="button">
+                  ${isDone ? "✓ Completed" : "Mark Done"}
+                </button>
+                <span class="chevron">▾</span>
+              </div>
+            </div>
+
+            <div class="dossier-body">
+              <div class="dossier-grid">
+                <!-- Column 1: Mission Profile & Intel -->
+                <section class="panel">
+                  <div class="panel-title cyan">Mission Profile &amp; Intel</div>
+                  <div class="spec-block">
+                    <span class="spec-label">Trigger</span>
+                    <span class="spec-value">${item.trigger}</span>
+                  </div>
+                  <div class="spec-block">
+                    <span class="spec-label">Location</span>
+                    <span class="spec-value">${item.location}</span>
+                  </div>
+                  <div class="spec-block">
+                    <span class="spec-label">Approach</span>
+                    <span class="spec-value">${item.approach}</span>
+                    <div class="preview-box">
+                      ${miniMapSVG(item.mapAccent, item.mapLabel)}
+                      <div class="preview-caption">
+                        <span>${item.mapLabel}</span>
+                        <span style="color:var(--vc-cyan);">Offline Asset</span>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                <!-- Column 2: Target Loot & Assets -->
+                <section class="panel">
+                  <div class="panel-title">Target Loot &amp; Assets</div>
+                  <div class="spec-block">
+                    <span class="spec-label">Weapon Reward</span>
+                    <span class="spec-value">${item.weapons}</span>
+                  </div>
+                  <div class="spec-block">
+                    <span class="spec-label">Vehicle Reward</span>
+                    <span class="spec-value">${item.vehicles}</span>
+                  </div>
+                  <div class="loot-visual-row">
+                    <div class="preview-box">
+                      ${weaponPreviewSVG()}
+                      <div class="preview-caption"><span>Weapon Slot</span></div>
+                    </div>
+                    <div class="preview-box">
+                      ${vehiclePreviewSVG()}
+                      <div class="preview-caption"><span>Vehicle Slot</span></div>
+                    </div>
+                  </div>
+                  <div class="spec-block">
+                    <span class="spec-label">Safe Codes &amp; Valuables</span>
+                    <span class="spec-value">${item.cash}</span>
+                    ${safesHtml}
+                  </div>
+                </section>
+              </div>
+            </div>
+
+            <div class="dossier-footer">
+              <span><strong>Notes:</strong> ${item.notes}</span>
+              ${state.edition === "ultimate" ? `<span style="color:var(--vc-pink);font-weight:700;">${item.ultimateNote}</span>` : `<span style="color:var(--text-dim);">Standard View</span>`}
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    // Drawer Controls
+    const drawer = document.getElementById("drawer");
+    const backdrop = document.getElementById("drawerBackdrop");
+    const openDrawer = () => { drawer.classList.add("open"); backdrop.classList.add("open"); };
+    const closeDrawer = () => { drawer.classList.remove("open"); backdrop.classList.remove("open"); };
+
+    document.getElementById("openDrawerBtn").addEventListener("click", openDrawer);
+    document.getElementById("closeDrawerBtn").addEventListener("click", closeDrawer);
+    backdrop.addEventListener("click", closeDrawer);
+
+    // Filter Controls
+    document.getElementById("searchInput").addEventListener("input", e => {
+      state.search = e.target.value;
+      saveState();
+      render();
+    });
+
+    document.getElementById("categoryFilters").addEventListener("click", e => {
+      const btn = e.target.closest(".filter-btn");
+      if (!btn) return;
+      state.category = btn.dataset.cat;
+      saveState();
+      render();
+      closeDrawer();
+    });
+
+    document.getElementById("editionToggle").addEventListener("click", e => {
+      const btn = e.target.closest(".seg-btn");
+      if (!btn) return;
+      state.edition = btn.dataset.edition;
+      saveState();
+      render();
+    });
+
+    document.getElementById("hideCompletedToggle").addEventListener("change", e => {
+      state.hideCompleted = e.target.checked;
+      saveState();
+      render();
+    });
+
+    document.getElementById("expandAllBtn").addEventListener("click", () => {
+      state.collapsed = {};
+      saveState();
+      render();
+      closeDrawer();
+    });
+
+    document.getElementById("collapseAllBtn").addEventListener("click", () => {
+      SAMPLE_DATA.forEach(i => state.collapsed[i.id] = true);
+      saveState();
+      render();
+      closeDrawer();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      state = { completed: {}, collapsed: {}, category: "all", edition: "standard", hideCompleted: false, search: "" };
+      document.getElementById("searchInput").value = "";
+      saveState();
+      render();
+    });
+
+    // Card Interactions
+    document.getElementById("dossierList").addEventListener("click", e => {
+      const checkBtn = e.target.closest("[data-check]");
+      if (checkBtn) {
+        e.stopPropagation();
+        const id = checkBtn.dataset.check;
+        state.completed[id] = !state.completed[id];
+        saveState();
+        render();
+        return;
+      }
+
+      const spoilerBtn = e.target.closest(".spoiler-btn");
+      if (spoilerBtn) {
+        e.stopPropagation();
+        const revealed = spoilerBtn.classList.toggle("revealed");
+        spoilerBtn.textContent = revealed ? spoilerBtn.dataset.code : "Reveal Code";
+        return;
+      }
+
+      const header = e.target.closest("[data-toggle-card]");
+      if (header) {
+        const id = header.dataset.toggleCard;
+        state.collapsed[id] = !state.collapsed[id];
+        saveState();
+        render();
+      }
+    });
+
+    window.addEventListener("resize", updateViewportBadge);
+    updateViewportBadge();
+    render();
+  </script>
+</body>
+</html>
