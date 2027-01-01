@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VCCT — Layout Sandbox (Option 3 Dossier)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>VCCT — Layout Sandbox v2 (Option 3 Dossier)</title>
   <style>
     :root {
       --bg-deep: #0b0d14;
@@ -45,20 +45,22 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* Sticky Compact Top Bar */
+    /* Fixed Compact Top Bar (v2: always visible beneath browser chrome) */
     .topbar {
-      position: sticky;
+      position: fixed;
       top: 0;
+      left: 0;
+      right: 0;
       z-index: 40;
-      height: var(--topbar-height);
-      background: rgba(11, 13, 20, 0.88);
+      min-height: var(--topbar-height);
+      padding: env(safe-area-inset-top, 0px) 14px 0;
+      background: rgba(11, 13, 20, 0.92);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border-subtle);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 14px;
       gap: 10px;
     }
 
@@ -166,6 +168,7 @@
       display: flex;
       flex-direction: column;
       box-shadow: 12px 0 40px rgba(0, 0, 0, 0.6);
+      padding-top: env(safe-area-inset-top, 0px);
     }
 
     .drawer.open {
@@ -347,11 +350,12 @@
       color: var(--vc-gold);
     }
 
-    /* Main Content Container */
+    /* Main Content Container (v2: wider 1400px cap + offset for fixed topbar) */
     .main {
-      max-width: 1120px;
+      width: 96%;
+      max-width: 1400px;
       margin: 0 auto;
-      padding: 18px 14px 48px;
+      padding: calc(var(--topbar-height) + env(safe-area-inset-top, 0px) + 18px) 0 48px;
       display: flex;
       flex-direction: column;
       gap: 20px;
@@ -651,10 +655,10 @@
       border: 1px dashed var(--border-subtle);
     }
 
-    /* Desktop wide hint: slightly roomier padding */
+    /* Desktop / wide tablet roomier card padding */
     @media (min-width: 1024px) {
       .main {
-        padding: 24px 24px 60px;
+        padding: calc(var(--topbar-height) + env(safe-area-inset-top, 0px) + 22px) 0 60px;
       }
       .dossier-header {
         padding: 18px 22px;
@@ -667,7 +671,7 @@
 </head>
 <body>
 
-  <!-- Top Bar -->
+  <!-- Fixed Top Bar -->
   <header class="topbar">
     <div class="topbar-left">
       <button class="menu-btn" id="openDrawerBtn" aria-label="Open menu">
@@ -678,8 +682,8 @@
         </svg>
       </button>
       <div class="brand">
-        <span class="brand-title">VCCT // Layout Sandbox</span>
-        <span class="brand-sub">Option 3 Dossier + Collapsible Drawer</span>
+        <span class="brand-title">VCCT // Layout Sandbox v2</span>
+        <span class="brand-sub">Fixed Bar + Wider 1400px Grid + Collapsible Drawer</span>
       </div>
     </div>
     <div class="progress-pill" id="progressPill">0 / 3 Done</div>
@@ -734,7 +738,7 @@
   <!-- Main Workspace -->
   <main class="main">
     <div class="sandbox-banner">
-      <span><strong>UI TEST BUILD:</strong> Sample placeholder encounters only — does not touch <code>Current Build</code> or <code>Working</code>.</span>
+      <span><strong>UI TEST BUILD v2:</strong> Fixed top bar + 1400px max width — does not touch <code>Current Build</code> or <code>Working</code>.</span>
       <span class="viewport-badge" id="viewportBadge">Checking viewport...</span>
     </div>
 
@@ -874,9 +878,9 @@
     function updateViewportBadge() {
       const w = window.innerWidth;
       let mode = "Stacked (1-col)";
-      if (w >= 1024) mode = "Laptop 2-col";
+      if (w >= 1024) mode = "Laptop / Tablet 2-col";
       else if (w >= 768) mode = "Wide Fold / Tablet 2-col";
-      document.getElementById("viewportBadge").textContent = `${w}px • ${mode}`;
+      document.getElementById("viewportBadge").textContent = `${w}px • ${mode} • v2`;
     }
 
     function render() {
