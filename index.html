@@ -2,130 +2,215 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Vice City Completionist Tool — v0.1-alpha</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body class="edition-ultimate">
-  <header class="app-header">
-    <div class="header-top">
-      <div class="title-group">
-        <h1>Vice City Completionist</h1>
-        <span class="version-badge" id="version-badge">v0.1-alpha</span>
-      </div>
-      <div class="header-actions">
-        <div class="seg-group" id="edition-toggle" role="group" aria-label="Game Edition">
-          <button type="button" data-ed="standard">Std</button>
-          <button type="button" data-ed="ultimate" class="active">Ult</button>
-        </div>
-        <span class="progress-pill" id="progress-pill">0 / 0 Done</span>
-        <button type="button" class="btn-icon" id="legend-toggle" aria-expanded="false" aria-controls="legend-panel">
-          ? Legend &amp; Note
+  <!-- Fixed Top Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <button type="button" class="menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="drawer">
+          <span class="hamburger" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="menu-btn-label">Menu</span>
         </button>
+        <div class="brand-wrap">
+          <h1 class="brand-title">VCCT</h1>
+          <span class="version-badge" id="version-badge">v0.1-alpha</span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <span class="view-indicator" id="view-indicator">Hideouts</span>
+        <span class="progress-pill" id="progress-pill">0 / 0 Done</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Drawer Backdrop -->
+  <div class="drawer-backdrop hidden" id="drawer-backdrop" aria-hidden="true"></div>
+
+  <!-- Collapsible Slide-Out Drawer -->
+  <aside class="drawer" id="drawer" aria-label="Navigation and Filters" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <div class="drawer-title">Vice City Completionist</div>
+        <div class="drawer-sub">Playthrough 2 Dossier</div>
+      </div>
+      <button type="button" class="drawer-close" id="drawer-close" aria-label="Close menu">&times;</button>
+    </div>
+
+    <div class="drawer-body">
+      <div class="drawer-section">
+        <div class="drawer-label">Navigation</div>
+        <nav class="drawer-nav" role="tablist">
+          <button type="button" class="nav-btn active" data-tab="hideouts" role="tab" aria-selected="true">
+            <span>Hideouts (9 Groups)</span>
+            <span class="nav-count" id="nav-count-hideouts">0</span>
+          </button>
+          <button type="button" class="nav-btn" data-tab="tips" role="tab" aria-selected="false">
+            <span>Tips &amp; Tricks</span>
+            <span class="nav-count" id="nav-count-tips">0</span>
+          </button>
+          <button type="button" class="nav-btn" data-tab="glitches" role="tab" aria-selected="false">
+            <span>Glitch Tracker</span>
+            <span class="nav-count" id="nav-count-glitches">0</span>
+          </button>
+          <button type="button" class="nav-btn" data-tab="legend" role="tab" aria-selected="false">
+            <span>Legend &amp; Author&rsquo;s Note</span>
+          </button>
+          <button type="button" class="nav-btn" data-tab="backup" role="tab" aria-selected="false">
+            <span>Backup &amp; Reset</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="drawer-section" id="drawer-hideout-filters">
+        <div class="drawer-label">Search &amp; Filter Hideouts</div>
+        <input type="search" id="search-input" class="drawer-input" placeholder="Search hideouts, codes, loot, notes..." />
+
+        <div class="filter-pills" id="status-filter-group" role="group" aria-label="Filter hideouts by status">
+          <button type="button" class="pill-btn active" data-filter="all">All</button>
+          <button type="button" class="pill-btn" data-filter="confirmed">Confirmed</button>
+          <button type="button" class="pill-btn" data-filter="todo">Remaining</button>
+          <button type="button" class="pill-btn" data-filter="done">Done</button>
+        </div>
+
+        <label class="drawer-sublabel" for="gang-filter">Gang Category (1:1 In-Game Menu)</label>
+        <select id="gang-filter" class="drawer-select" aria-label="Filter by gang"></select>
+
+        <div class="drawer-row-2">
+          <button type="button" class="btn-secondary btn-sm" id="btn-expand-all">Expand All</button>
+          <button type="button" class="btn-secondary btn-sm" id="btn-collapse-all">Collapse All</button>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <div class="drawer-label">Game Edition</div>
+        <div class="seg-group full-width" id="edition-toggle" role="group" aria-label="Game Edition">
+          <button type="button" data-ed="standard">Standard</button>
+          <button type="button" data-ed="ultimate" class="active">Ultimate</button>
+        </div>
+        <p class="drawer-hint">Standard hides Ultimate-exclusive hideouts and bonuses.</p>
       </div>
     </div>
 
-    <section id="legend-panel" class="legend-panel hidden" aria-label="Author's Note and Tag Legend">
-      <div class="author-note-box">
-        <strong>Author&rsquo;s Note:</strong>
-        <span id="author-note-text"></span>
-      </div>
-      <div class="how-to-read">
-        <strong>How to Read Cards:</strong>
-        <span><b>Park:</b> Away from inbound cops/reinforcements (clean exit + outfit swap buffer).</span> &bull;
-        <span><b>Entry:</b> Cleanest stealth approach.</span> &bull;
-        <span><b>Bodies:</b> Safest whistle-lure &amp; stack cover.</span> &bull;
-        <span><b>Completion:</b> Drive hideout vehicles away until completion pops (no fixed distance).</span>
-      </div>
-      <div class="tag-legend-grid" id="tag-legend-grid"></div>
-    </section>
+    <div class="drawer-footer">
+      <span id="drawer-patch-baseline">Patch Baseline</span>
+    </div>
+  </aside>
 
-    <nav class="tab-bar" role="tablist">
-      <button type="button" class="tab-btn active" data-tab="hideouts" role="tab" aria-selected="true">Hideouts (9)</button>
-      <button type="button" class="tab-btn" data-tab="tips" role="tab" aria-selected="false">Tips &amp; Tricks</button>
-      <button type="button" class="tab-btn" data-tab="glitches" role="tab" aria-selected="false">Glitch Tracker</button>
-      <button type="button" class="tab-btn" data-tab="backup" role="tab" aria-selected="false">Backup &amp; Reset</button>
-    </nav>
-  </header>
-
+  <!-- Main Content -->
   <main class="app-main">
     <!-- HIDEOUTS TAB -->
     <section id="tab-hideouts" class="tab-panel active" role="tabpanel">
-      <div class="filter-bar">
-        <div class="filter-group" role="group" aria-label="Filter hideouts">
-          <button type="button" class="filter-btn active" data-filter="all">All</button>
-          <button type="button" class="filter-btn" data-filter="todo">Remaining</button>
-          <button type="button" class="filter-btn" data-filter="done">Done</button>
+      <div class="quick-bar">
+        <div class="quick-bar-left">
+          <span class="quick-summary" id="hideout-summary">Showing all hideouts</span>
         </div>
-        <select id="gang-filter" class="select-input" aria-label="Filter by gang"></select>
-        <input type="search" id="search-input" class="search-input" placeholder="Search hideouts, codes, notes..." />
+        <div class="quick-bar-right">
+          <button type="button" class="chip-btn" id="quick-confirmed-btn" title="Toggle confirmed Author's Preference routes only">Confirmed Only</button>
+          <button type="button" class="chip-btn" id="quick-clear-filters" title="Reset search and filters">Reset Filters</button>
+        </div>
       </div>
-      <div id="hideout-list" class="card-list"></div>
+      <div id="hideout-list" class="dossier-list"></div>
     </section>
 
     <!-- TIPS & TRICKS TAB -->
     <section id="tab-tips" class="tab-panel hidden" role="tabpanel">
-      <div id="tips-list" class="tips-list"></div>
+      <div class="section-intro">
+        <h2>Global Tips &amp; Tricks</h2>
+        <p class="muted">Verified field mechanics for stealth setups, trunk outfit swaps, fast getaways, and duo tactics.</p>
+      </div>
+      <div id="tips-list" class="tips-grid"></div>
     </section>
 
     <!-- GLITCH TRACKER TAB -->
     <section id="tab-glitches" class="tab-panel hidden" role="tabpanel">
-      <div class="filter-bar">
-        <div class="filter-group" id="glitch-filters">
-          <button type="button" class="filter-btn active" data-gfilter="all">All</button>
-          <button type="button" class="filter-btn" data-gfilter="WORKING">Working</button>
-          <button type="button" class="filter-btn" data-gfilter="NEEDS TESTING">Needs Testing</button>
-          <button type="button" class="filter-btn" data-gfilter="PATCHED">Patched Archive</button>
+      <div class="section-intro row-between">
+        <div>
+          <h2>Glitch &amp; Exploit Tracker</h2>
+          <p class="muted" id="glitch-baseline-text"></p>
         </div>
         <button type="button" class="btn-secondary btn-sm" id="btn-copy-patch-prompt">Copy Patch-Check Prompt</button>
       </div>
+      <div class="filter-bar">
+        <div class="filter-pills" id="glitch-filters">
+          <button type="button" class="pill-btn active" data-gfilter="all">All</button>
+          <button type="button" class="pill-btn" data-gfilter="WORKING">Working</button>
+          <button type="button" class="pill-btn" data-gfilter="NEEDS TESTING">Needs Testing</button>
+          <button type="button" class="pill-btn" data-gfilter="PATCHED">Patched Archive</button>
+        </div>
+      </div>
       <p id="glitch-status-msg" class="status-msg" aria-live="polite"></p>
-      <div id="glitch-list" class="card-list"></div>
+      <div id="glitch-list" class="glitch-grid"></div>
+    </section>
+
+    <!-- LEGEND & AUTHOR'S NOTE TAB -->
+    <section id="tab-legend" class="tab-panel hidden" role="tabpanel">
+      <div class="panel-card">
+        <h2>Author&rsquo;s Note</h2>
+        <div class="author-note-box" id="author-note-text"></div>
+        <h3>How to Read Dossier Cards</h3>
+        <ul class="legend-how-list">
+          <li><strong>Park:</strong> Safe staging away from inbound cops/reinforcements (clean exit + outfit swap buffer).</li>
+          <li><strong>Entry:</strong> Cleanest stealth approach verified in-game.</li>
+          <li><strong>Bodies:</strong> Safest whistle-lure &amp; stack cover out of patrol sightlines.</li>
+          <li><strong>Completion:</strong> Drive hideout vehicles away until completion pops (no fixed distance).</li>
+        </ul>
+      </div>
+      <div class="panel-card">
+        <h2>Tag Legend</h2>
+        <div class="tag-legend-grid" id="tag-legend-grid"></div>
+      </div>
     </section>
 
     <!-- BACKUP & RESET TAB -->
     <section id="tab-backup" class="tab-panel hidden" role="tabpanel">
-      <div class="panel-card">
-        <h2>Export Progress (JSON Backup)</h2>
-        <p class="muted">Move your checkmarks and field notes between your tablet, phone, and laptop, or save a snapshot before updating builds.</p>
-        <div class="btn-row">
-          <button type="button" class="btn-primary" id="btn-export-file">Download Backup (.json)</button>
-          <button type="button" class="btn-secondary" id="btn-copy-json">Copy JSON Text</button>
+      <div class="backup-grid">
+        <div class="panel-card">
+          <h2>Export Progress (JSON Backup)</h2>
+          <p class="muted">Move your checkmarks and field notes between your tablet, phone, and laptop, or save a snapshot before updating builds.</p>
+          <div class="btn-row">
+            <button type="button" class="btn-primary" id="btn-export-file">Download Backup (.json)</button>
+            <button type="button" class="btn-secondary" id="btn-copy-json">Copy JSON Text</button>
+          </div>
+          <p id="export-status" class="status-msg" aria-live="polite"></p>
         </div>
-        <p id="export-status" class="status-msg" aria-live="polite"></p>
-      </div>
 
-      <div class="panel-card">
-        <h2>Import Progress</h2>
-        <p class="muted">Load a previously exported <code>.json</code> file or paste backup text below.</p>
-        <div class="btn-row">
-          <label class="btn-secondary file-label">
-            Choose .json File
-            <input type="file" id="input-import-file" accept=".json,application/json" hidden />
-          </label>
+        <div class="panel-card">
+          <h2>Import Progress</h2>
+          <p class="muted">Load a previously exported <code>.json</code> file or paste JSON text directly below.</p>
+          <div class="btn-row">
+            <label class="btn-secondary file-label">
+              Choose .json File
+              <input type="file" id="input-import-file" accept=".json,application/json" hidden />
+            </label>
+          </div>
+          <textarea id="import-textarea" class="note-textarea" rows="4" placeholder="Or paste exported JSON backup here..."></textarea>
+          <div class="btn-row" style="margin-top: 8px;">
+            <button type="button" class="btn-primary" id="btn-import-text">Import Pasted JSON</button>
+          </div>
+          <p id="import-status" class="status-msg" aria-live="polite"></p>
         </div>
-        <textarea id="import-textarea" class="json-textarea" rows="4" placeholder="Or paste exported JSON here..."></textarea>
-        <div class="btn-row">
-          <button type="button" class="btn-primary" id="btn-import-text">Import Pasted JSON</button>
-        </div>
-        <p id="import-status" class="status-msg" aria-live="polite"></p>
-      </div>
 
-      <div class="panel-card danger-zone">
-        <h2>Split Reset</h2>
-        <p class="muted"><strong>Reset Run Checklists</strong> clears all hideout &amp; event checkmarks for a fresh playthrough while keeping your custom field notes and Personal Favorites intact.</p>
-        <div class="btn-row">
-          <button type="button" class="btn-warn" id="btn-reset-run">Reset Run Checklists</button>
-          <button type="button" class="btn-danger" id="btn-reset-all">Factory Reset All</button>
+        <div class="panel-card danger-card">
+          <h2>Split Reset Controls</h2>
+          <p class="muted">Start a fresh playthrough without losing your personal field notes, or wipe local storage completely.</p>
+          <div class="btn-row">
+            <button type="button" class="btn-warn" id="btn-reset-run">Reset Run Checkmarks Only</button>
+            <button type="button" class="btn-danger" id="btn-reset-all">Factory Reset Everything</button>
+          </div>
+          <p id="reset-status" class="status-msg" aria-live="polite"></p>
         </div>
-        <p id="reset-status" class="status-msg" aria-live="polite"></p>
       </div>
     </section>
-  </main>
 
-  <footer class="app-footer">
-    <span>Vice City Completionist Tool &bull; <span id="footer-version">v0.1-alpha</span> &bull; Offline-First &bull; Patch Baseline 1.003.001</span>
-  </footer>
+    <footer class="app-footer">
+      <span>Vice City Completionist Tool &middot; <strong id="footer-version">v0.1-alpha</strong> &middot; Offline-First Option 3 Dossier</span>
+    </footer>
+  </main>
 
   <script src="data.js"></script>
   <script src="app.js"></script>
